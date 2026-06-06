@@ -1,0 +1,6 @@
+profiles:
+  default:
+    environment_id: ''
+    targets:
+      emotional-ai-hack-env:
+        environment_id: env_4y93rlbuk4c8mafys9nvx

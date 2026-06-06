@@ -1,0 +1,17 @@
+ARG GVISOR_BASE
+FROM ${GVISOR_BASE}
+
+RUN apt-get update && apt-get install -y redis-server && rm -rf /var/lib/apt/lists/*
+
+COPY package.json package-lock.json tsconfig.server.json /agent/
+WORKDIR /agent
+RUN npm ci --omit=dev
+
+COPY server /agent/server
+COPY shared /agent/shared
+RUN npx tsc -p tsconfig.server.json
+
+COPY .veris/start.sh /agent/.veris/start.sh
+RUN chmod +x /agent/.veris/start.sh
+
+WORKDIR /app

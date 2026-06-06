@@ -1,0 +1,45 @@
+version: "1.0"
+
+# OpenAI + ElevenLabs are intercepted by the Veris LLM proxy automatically.
+# Redis is bundled in-container via .veris/start.sh.
+
+maya-env:
+  actor:
+    init:
+      type: http
+      method: POST
+      url: http://localhost:8787/api/session
+      response:
+        session_field: session_id
+    channels:
+      - type: http
+        url: http://localhost:8787/api/chat
+        method: POST
+        headers:
+          Content-Type: application/json
+        request:
+          message_field: message
+          session_field: session_id
+        response:
+          type: json
+          message_field: response
+          session_field: session_id
+
+  agent:
+    name: maya
+    code_path: /agent
+    entry_point: bash .veris/start.sh
+    port: 8787
+    environment:
+      PORT: "8787"
+      REDIS_URL: redis://localhost:6379
+      LOG_LEVEL: info
+      LOG_PRETTY: "false"
+      LOG_TRANSCRIPTS: "false"
+      ANALYSIS_TURN_INTERVAL: "1"
+      ANALYSIS_DEBOUNCE_MS: "200"
+      ELEVENLABS_AGENT_NAME: Maya Crisis Pre-Triage
+      ELEVENLABS_VOICE_ID: QeKcckTBICc3UuWL7ETc
+      ELEVENLABS_LLM: gpt-4o-mini
+      ELEVENLABS_TTS_MODEL: eleven_turbo_v2
+      OPENAI_ANALYSIS_MODEL: gpt-4o-mini
